@@ -1,0 +1,26 @@
+name: PR contract
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out shared PR contract check
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pr-contract-shared
+          persist-credentials: false
+      - name: Check pull request contract
+        run: python3 .pr-contract-shared/scripts/pr_contract.py
